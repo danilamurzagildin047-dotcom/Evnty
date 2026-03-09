@@ -1,0 +1,68 @@
+{
+  "rabbit_version": "3.13",
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "queues": [
+    {
+      "name": "ticket.purchased",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "csv.imported",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "user.registered",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "eventlist",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "eventlist",
+      "vhost": "/",
+      "destination": "ticket.purchased",
+      "destination_type": "queue",
+      "routing_key": "ticket.purchased",
+      "arguments": {}
+    },
+    {
+      "source": "eventlist",
+      "vhost": "/",
+      "destination": "csv.imported",
+      "destination_type": "queue",
+      "routing_key": "csv.imported",
+      "arguments": {}
+    },
+    {
+      "source": "eventlist",
+      "vhost": "/",
+      "destination": "user.registered",
+      "destination_type": "queue",
+      "routing_key": "user.registered",
+      "arguments": {}
+    }
+  ]
+}
