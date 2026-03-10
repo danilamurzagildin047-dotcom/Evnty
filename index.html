@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Артём Некулча — Криптовалютный Эксперт</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Reset & Variables ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #060b14;
+      --bg2:       #0d1626;
+      --surface:   rgba(255,255,255,.04);
+      --border:    rgba(255,255,255,.08);
+      --accent:    #00d4ff;
+      --accent2:   #7b5cf6;
+      --accent3:   #00ff9d;
+      --gold:      #f0b429;
+      --text:      #e8f0fe;
+      --muted:     #8899b4;
+      --card-r:    20px;
+      --transition: .4s cubic-bezier(.25,.8,.25,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── Scrollbar ────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
+
+    /* ─── Nav ──────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 5%;
+      backdrop-filter: blur(20px);
+      background: rgba(6,11,20,.75);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      letter-spacing: .5px;
+      transition: color var(--transition);
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+      text-decoration: none;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,.35); }
+
+    /* ─── Hero ─────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 5% 80px;
+      text-align: center;
+    }
+
+    /* Animated gradient background */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,.12) 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 80% 80%, rgba(123,92,246,.12) 0%, transparent 70%);
+      animation: bgPulse 6s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse {
+      from { opacity: .7; }
+      to   { opacity: 1; }
+    }
+
+    /* Floating particles */
+    #particles { position: absolute; inset: 0; pointer-events: none; }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: .7; }
+      90%  { opacity: .4; }
+      100% { transform: translateY(-100px) scale(1); opacity: 0; }
+    }
+
+    /* Grid lines */
+    #hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,212,255,.1);
+      border: 1px solid rgba(0,212,255,.3);
+      color: var(--accent);
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeDown .8s ease both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent3);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 20px;
+      animation: fadeDown .8s .15s ease both;
+    }
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 40px;
+      animation: fadeDown .8s .3s ease both;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeDown .8s .45s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 20px rgba(0,212,255,.3);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0,212,255,.45); }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .btn-secondary:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+    /* Ticker */
+    .ticker-wrap {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(0,212,255,.06);
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      z-index: 5;
+    }
+    .ticker {
+      display: flex;
+      white-space: nowrap;
+      animation: tickerScroll 30s linear infinite;
+    }
+    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 32px;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .ticker-item .price { color: var(--text); }
+    .ticker-item .up   { color: var(--accent3); }
+    .ticker-item .dn   { color: #ff4d6d; }
+
+    /* ─── Sections ──────────────────────────────────────────────── */
+    section { padding: 100px 5%; }
+
+    .section-label {
+      display: inline-block;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 1rem;
+    }
+    .section-head { margin-bottom: 64px; }
+
+    /* ─── Glass Card ────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-r);
+      backdrop-filter: blur(16px);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+
+    /* ─── About ─────────────────────────────────────────────────── */
+    #about { background: var(--bg2); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .avatar-ring {
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      padding: 4px;
+      animation: rotateBorder 6s linear infinite;
+    }
+    @keyframes rotateBorder { to { filter: hue-rotate(360deg); } }
+
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7rem;
+    }
+    .avatar-badge {
+      position: absolute;
+      bottom: 20px; right: calc(50% - 180px);
+      background: linear-gradient(135deg, var(--accent3), #00b8a0);
+      color: #060b14;
+      font-weight: 700;
+      font-size: .8rem;
+      padding: 8px 18px;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+
+    .about-text h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .about-text p { color: var(--muted); margin-bottom: 20px; line-height: 1.8; }
+
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .skill-chip {
+      background: rgba(0,212,255,.08);
+      border: 1px solid rgba(0,212,255,.2);
+      color: var(--accent);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: .8rem;
+      font-weight: 500;
+    }
+
+    /* ─── Stats ─────────────────────────────────────────────────── */
+    #stats {
+      background: linear-gradient(135deg, rgba(0,212,255,.05) 0%, rgba(123,92,246,.05) 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 5%;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      text-align: center;
+    }
+    .stat-card {
+      padding: 32px 20px;
+    }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+    .stat-label { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+
+    /* ─── Charts ────────────────────────────────────────────────── */
+    #charts {}
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+    .chart-card {
+      padding: 28px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .chart-title { font-weight: 600; font-size: 1rem; }
+    .chart-subtitle { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+    .chart-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .chart-change {
+      font-size: .85rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+    .chart-change.up { background: rgba(0,255,157,.12); color: var(--accent3); }
+    .chart-change.dn { background: rgba(255,77,109,.12); color: #ff4d6d; }
+
+    .chart-container { position: relative; height: 220px; }
+    .chart-container-sm { position: relative; height: 180px; }
+
+    .charts-row3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    /* ─── Services ──────────────────────────────────────────────── */
+    #services { background: var(--bg2); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .service-card { padding: 36px 28px; position: relative; overflow: hidden; }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .service-card:hover::before { opacity: 1; }
+    .service-icon {
+      font-size: 2.4rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .service-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .service-card p { color: var(--muted); font-size: .9rem; line-height: 1.7; }
+
+    /* ─── Testimonials ──────────────────────────────────────────── */
+    #testimonials {}
+
+    .testimonials-slider {
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonials-track {
+      display: flex;
+      transition: transform .6s cubic-bezier(.25,.8,.25,1);
+    }
+    .testimonial-card {
+      min-width: calc(100% / 3);
+      padding: 36px;
+      margin: 0 14px;
+      flex-shrink: 0;
+    }
+    .stars { color: var(--gold); font-size: 1rem; margin-bottom: 16px; letter-spacing: 2px; }
+    .testimonial-text {
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.8;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .author-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .author-name { font-weight: 600; font-size: .95rem; }
+    .author-role { color: var(--muted); font-size: .8rem; margin-top: 3px; }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .slider-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .slider-btn:hover { background: rgba(0,212,255,.1); border-color: var(--accent); }
+    .slider-dots { display: flex; gap: 8px; }
+    .slider-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .slider-dot.active { background: var(--accent); transform: scale(1.4); }
+
+    /* ─── Contact ───────────────────────────────────────────────── */
+    #contact { background: var(--bg2); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .contact-info h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .contact-info p { color: var(--muted); line-height: 1.8; margin-bottom: 32px; }
+
+    .contact-links { display: flex; flex-direction: column; gap: 16px; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform var(--transition);
+    }
+    .contact-link:hover { transform: translateX(6px); }
+    .contact-link .icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(0,212,255,.1);
+      border: 1px solid rgba(0,212,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .contact-link .lbl { font-size: .75rem; color: var(--muted); }
+    .contact-link .val { font-weight: 600; }
+
+    /* Contact form */
+    .contact-form { display: flex; flex-direction: column; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group label { font-size: .85rem; color: var(--muted); font-weight: 500; }
+    .form-group input,
+    .form-group textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color var(--transition);
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--accent); }
+    .form-group textarea { min-height: 120px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: #fff;
+      padding: 16px 40px;
+      border-radius: 50px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: transform var(--transition), box-shadow var(--transition);
+      letter-spacing: .5px;
+    }
+    .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0,212,255,.4); }
+
+    /* ─── Footer ────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-copy { color: var(--muted); font-size: .85rem; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .85rem;
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ─── Scroll reveal ─────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-left  { opacity: 0; transform: translateX(-50px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-right { opacity: 0; transform: translateX( 50px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: none; }
+
+    /* Stagger delays */
+    .d1 { transition-delay: .1s; }
+    .d2 { transition-delay: .2s; }
+    .d3 { transition-delay: .3s; }
+    .d4 { transition-delay: .4s; }
+    .d5 { transition-delay: .5s; }
+
+    /* ─── Animations ────────────────────────────────────────────── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .charts-row3 { grid-template-columns: 1fr 1fr; }
+      .stats-grid  { grid-template-columns: repeat(2, 1fr); }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .about-grid  { grid-template-columns: 1fr; text-align: center; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .testimonial-card { min-width: calc(100% / 2); }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .testimonial-card { min-width: 100%; }
+      .charts-row3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Navigation ─────────────────────────────────────────────── -->
+<nav>
+  <a href="#hero" class="nav-logo">АН Крипто</a>
+  <ul class="nav-links">
+    <li><a href="#about">Обо мне</a></li>
+    <li><a href="#charts">Портфель</a></li>
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#testimonials">Отзывы</a></li>
+    <li><a href="#contact">Контакт</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Связаться</a>
+</nav>
+
+<!-- ─── Hero ───────────────────────────────────────────────────── -->
+<section id="hero">
+  <div id="particles"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Открыт к сотрудничеству
+    </div>
+
+    <h1 class="hero-title">
+      Артём<br/><span class="highlight">Некулча</span>
+    </h1>
+
+    <p class="hero-sub">
+      Криптовалютный эксперт &amp; трейдер. Помогаю людям инвестировать
+      грамотно, управлять портфелем и понимать рынок цифровых активов.
+    </p>
+
+    <div class="hero-btns">
+      <a href="#charts" class="btn-primary">📊 Смотреть портфель</a>
+      <a href="#contact" class="btn-secondary">💬 Написать мне</a>
+    </div>
+  </div>
+
+  <!-- Live ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker"></div>
+  </div>
+</section>
+
+<!-- ─── About ──────────────────────────────────────────────────── -->
+<section id="about">
+  <div class="about-grid">
+    <div class="avatar-wrap reveal-left">
+      <div class="avatar-ring">
+        <div class="avatar-inner">🧑‍💻</div>
+      </div>
+      <div class="avatar-badge">✅ Верифицирован</div>
+    </div>
+
+    <div class="about-text reveal-right">
+      <span class="section-label">Обо мне</span>
+      <h2 class="section-title">Эксперт в мире<br/>криптовалют</h2>
+      <h3>Артём Некулча</h3>
+      <p>
+        Я занимаюсь криптовалютными рынками более 6 лет. За это время 
+        я прошёл путь от частного трейдера до консультанта крупных 
+        инвесторов, управляя портфелями суммарным объёмом свыше $2M.
+      </p>
+      <p>
+        Моя специализация — технический анализ, DeFi-протоколы,
+        управление рисками и долгосрочные стратегии накопления цифровых активов.
+        Я регулярно публикую аналитику, обучаю новичков и провожу вебинары.
+      </p>
+      <div class="skills-wrap">
+        <span class="skill-chip">Bitcoin</span>
+        <span class="skill-chip">Ethereum</span>
+        <span class="skill-chip">DeFi</span>
+        <span class="skill-chip">Технический анализ</span>
+        <span class="skill-chip">NFT</span>
+        <span class="skill-chip">Web3</span>
+        <span class="skill-chip">Управление рисками</span>
+        <span class="skill-chip">Binance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Stats ──────────────────────────────────────────────────── -->
+<section id="stats">
+  <div class="stats-grid">
+    <div class="stat-card card reveal d1">
+      <span class="stat-num" data-target="6">0</span>
+      <div class="stat-label">Лет опыта в крипте</div>
+    </div>
+    <div class="stat-card card reveal d2">
+      <span class="stat-num" data-target="340">0</span>
+      <div class="stat-label">Клиентов</div>
+    </div>
+    <div class="stat-card card reveal d3">
+      <span class="stat-num" data-target="94" data-suffix="%">0</span>
+      <div class="stat-label">Успешных сделок</div>
+    </div>
+    <div class="stat-card card reveal d4">
+      <span class="stat-num" data-target="2" data-prefix="$" data-suffix="M+">0</span>
+      <div class="stat-label">Активов под управлением</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Charts ─────────────────────────────────────────────────── -->
+<section id="charts">
+  <div class="section-head reveal">
+    <span class="section-label">Аналитика</span>
+    <h2 class="section-title">Криптопортфель & Графики</h2>
+    <p class="section-desc">Реальная динамика активов, распределение портфеля и доходность стратегий.</p>
+  </div>
+
+  <div class="charts-grid">
+    <!-- Main line chart -->
+    <div class="chart-card card reveal d1">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Bitcoin (BTC/USD)</div>
+          <div class="chart-subtitle">30-дневная динамика</div>
+        </div>
+        <div style="text-align:right">
+          <div class="chart-value" id="btcPrice">$67,420</div>
+          <span class="chart-change up" id="btcChange">▲ +4.2%</span>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="btcChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Donut portfolio -->
+    <div class="chart-card card reveal d2">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Распределение портфеля</div>
+          <div class="chart-subtitle">По активам</div>
+        </div>
+      </div>
+      <div class="chart-container-sm">
+        <canvas id="portfolioChart"></canvas>
+      </div>
+      <div id="portfolioLegend" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="charts-row3">
+    <!-- ETH -->
+    <div class="chart-card card reveal d1">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Ethereum (ETH)</div>
+          <div class="chart-subtitle">14 дней</div>
+        </div>
+        <span class="chart-change up">▲ +7.1%</span>
+      </div>
+      <div class="chart-container-sm">
+        <canvas id="ethChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Profit bar -->
+    <div class="chart-card card reveal d2">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Ежемесячная прибыль</div>
+          <div class="chart-subtitle">% от портфеля</div>
+        </div>
+        <span class="chart-change up">▲ +23% YTD</span>
+      </div>
+      <div class="chart-container-sm">
+        <canvas id="profitChart"></canvas>
+      </div>
+    </div>
+
+    <!-- BNB -->
+    <div class="chart-card card reveal d3">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">BNB / SOL</div>
+          <div class="chart-subtitle">Сравнение 30d</div>
+        </div>
+        <span class="chart-change dn">▼ -1.8%</span>
+      </div>
+      <div class="chart-container-sm">
+        <canvas id="altChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Services ───────────────────────────────────────────────── -->
+<section id="services">
+  <div class="section-head reveal" style="text-align:center;margin:0 auto 64px;">
+    <span class="section-label">Что я предлагаю</span>
+    <h2 class="section-title">Мои услуги</h2>
+    <p class="section-desc" style="margin:0 auto;">Профессиональная помощь на каждом этапе — от первой покупки до управления крупным портфелем.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card card reveal d1">
+      <span class="service-icon">📈</span>
+      <h3>Трейдинг-консультации</h3>
+      <p>Разбор торговых стратегий, технический анализ, точки входа/выхода и управление позициями на любых рынках.</p>
+    </div>
+    <div class="service-card card reveal d2">
+      <span class="service-icon">🏦</span>
+      <h3>Управление портфелем</h3>
+      <p>Составление диверсифицированного крипто-портфеля с учётом вашего риск-профиля и инвестиционных целей.</p>
+    </div>
+    <div class="service-card card reveal d3">
+      <span class="service-icon">🎓</span>
+      <h3>Обучение & Менторство</h3>
+      <p>Индивидуальные и групповые занятия: от основ блокчейна до продвинутых DeFi-стратегий и on-chain анализа.</p>
+    </div>
+    <div class="service-card card reveal d1">
+      <span class="service-icon">🔍</span>
+      <h3>Анализ проектов (DYOR)</h3>
+      <p>Глубокое исследование токенов, оценка белых бумаг, команды, токеномики и выявление рисков до инвестиций.</p>
+    </div>
+    <div class="service-card card reveal d2">
+      <span class="service-icon">⚡</span>
+      <h3>DeFi & Yield Farming</h3>
+      <p>Стратегии пассивного дохода: стейкинг, ликвидность, фарминг и оптимизация доходности в децентрализованных протоколах.</p>
+    </div>
+    <div class="service-card card reveal d3">
+      <span class="service-icon">🛡️</span>
+      <h3>Безопасность активов</h3>
+      <p>Настройка cold wallet, мультиподпись, защита от фишинга и аудит безопасности ваших крипто-хранилищ.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Testimonials ───────────────────────────────────────────── -->
+<section id="testimonials">
+  <div class="section-head reveal" style="text-align:center;margin:0 auto 64px;">
+    <span class="section-label">Отзывы</span>
+    <h2 class="section-title">Что говорят клиенты</h2>
+    <p class="section-desc" style="margin:0 auto;">Более 340 человек уже доверили мне свои крипто-активы и не пожалели.</p>
+  </div>
+
+  <div class="testimonials-slider">
+    <div class="testimonials-track" id="testimonialsTrack">
+
+      <div class="testimonial-card card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Артём помог мне разобраться в DeFi-протоколах с нуля. Благодаря его стратегии мой портфель вырос на 180% за 8 месяцев. Очень доступно объясняет даже сложные концепции."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨‍💼</div>
+          <div>
+            <div class="author-name">Дмитрий Козлов</div>
+            <div class="author-role">Частный инвестор, Москва</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Работаю с Артёмом уже 2 года. Его анализ рынка всегда точный и взвешенный. Особенно ценю прозрачность и честность — всегда говорит о рисках прямо."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👩‍💼</div>
+          <div>
+            <div class="author-name">Елена Власова</div>
+            <div class="author-role">Предприниматель, Санкт-Петербург</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Благодаря консультациям Артёма я диверсифицировал портфель и вышел из токенов, которые потом обвалились. Сэкономил сотни тысяч рублей."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">🧑‍🔬</div>
+          <div>
+            <div class="author-name">Максим Петров</div>
+            <div class="author-role">IT-специалист, Новосибирск</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Прошёл курс обучения у Артёма с нуля — теперь уверенно торгую сам. Он даёт не рыбу, а удочку. Рекомендую всем, кто хочет по-настоящему разобраться в крипте."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨‍🎓</div>
+          <div>
+            <div class="author-name">Андрей Смирнов</div>
+            <div class="author-role">Студент, Екатеринбург</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Артём — настоящий профессионал своего дела. Управлял частью нашего корпоративного резервного фонда в крипте, показал отличный результат при умеренном риске."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">🏢</div>
+          <div>
+            <div class="author-name">Ольга Тихонова</div>
+            <div class="author-role">CFO, технологическая компания</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card card">
+        <div class="stars">★★★★☆</div>
+        <p class="testimonial-text">"Отличный аналитик. Его ежемесячные обзоры рынка помогают держать руку на пульсе. Очень ценю, что не гонится за хайпом, а ориентируется на фундаментальные факторы."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👩‍🏫</div>
+          <div>
+            <div class="author-name">Наталья Фёдорова</div>
+            <div class="author-role">Аналитик, Краснодар</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="slider-controls">
+    <button class="slider-btn" id="sliderPrev">←</button>
+    <div class="slider-dots" id="sliderDots"></div>
+    <button class="slider-btn" id="sliderNext">→</button>
+  </div>
+</section>
+
+<!-- ─── Contact ─────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal-left">
+      <span class="section-label">Связаться</span>
+      <h2 class="section-title">Готов к<br/>сотрудничеству</h2>
+      <div class="contact-info">
+        <p>Напишите мне — обсудим вашу ситуацию, цели и найдём оптимальную стратегию работы с криптовалютами.</p>
+      </div>
+
+      <div class="contact-links">
+        <a href="https://t.me/artyom_nekulcha" class="contact-link card" target="_blank" rel="noopener noreferrer">
+          <div class="icon">✈️</div>
+          <div>
+            <div class="lbl">Telegram</div>
+            <div class="val">@artyom_nekulcha</div>
+          </div>
+        </a>
+        <a href="mailto:artyom@nekulcha.pro" class="contact-link card">
+          <div class="icon">📧</div>
+          <div>
+            <div class="lbl">Email</div>
+            <div class="val">artyom@nekulcha.pro</div>
+          </div>
+        </a>
+        <a href="https://t.me/artyom_crypto_channel" class="contact-link card" target="_blank" rel="noopener noreferrer">
+          <div class="icon">📡</div>
+          <div>
+            <div class="lbl">Крипто-канал</div>
+            <div class="val">@artyom_crypto</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="reveal-right">
+      <div class="card" style="padding:40px;">
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">Имя</label>
+              <input type="text" id="fname" placeholder="Ваше имя" required />
+            </div>
+            <div class="form-group">
+              <label for="tg">Telegram</label>
+              <input type="text" id="tg" placeholder="@username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="your@email.com" required />
+          </div>
+          <div class="form-group">
+            <label for="subject">Тема</label>
+            <input type="text" id="subject" placeholder="Консультация / Управление портфелем / Обучение" />
+          </div>
+          <div class="form-group">
+            <label for="message">Сообщение</label>
+            <textarea id="message" placeholder="Расскажите о вашей ситуации и целях..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">🚀 Отправить сообщение</button>
+        </form>
+        <div id="formSuccess" style="display:none;text-align:center;padding:40px 0;">
+          <div style="font-size:3rem;margin-bottom:16px;">✅</div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;margin-bottom:8px;">Сообщение отправлено!</h3>
+          <p style="color:var(--muted)">Я свяжусь с вами в течение 24 часов.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ──────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-copy">© 2024 Артём Некулча. Все права защищены.</div>
+  <div class="footer-links">
+    <a href="#about">Обо мне</a>
+    <a href="#charts">Портфель</a>
+    <a href="#services">Услуги</a>
+    <a href="#testimonials">Отзывы</a>
+    <a href="#contact">Контакт</a>
+  </div>
+</footer>
+
+<!-- ─── Scripts ─────────────────────────────────────────────────── -->
+<script>
+/* ═══════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════ */
+(function initParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['#00d4ff', '#7b5cf6', '#00ff9d', '#f0b429'];
+  const symbols = ['₿', 'Ξ', '◎', '⬡', '●', '▲', '$'];
+
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    const size = Math.random() * 14 + 6;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const sym = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${color}22;
+      border: 1px solid ${color}55;
+      color: ${color};
+      font-size: ${size * .7}px;
+      display: flex; align-items: center; justify-content: center;
+      animation-duration: ${Math.random() * 15 + 10}s;
+      animation-delay: ${Math.random() * 10}s;
+      border-radius: ${Math.random() > .5 ? '50%' : '4px'};
+    `;
+    el.textContent = Math.random() > .5 ? sym : '';
+    container.appendChild(el);
+  }
+}());
+
+/* ═══════════════════════════════════════
+   TICKER
+═══════════════════════════════════════ */
+(function initTicker() {
+  const data = [
+    { sym: 'BTC', price: '$67,420', chg: '+4.2%', up: true },
+    { sym: 'ETH', price: '$3,540',  chg: '+7.1%', up: true },
+    { sym: 'BNB', price: '$425',    chg: '-1.2%', up: false },
+    { sym: 'SOL', price: '$178',    chg: '+2.8%', up: true },
+    { sym: 'ADA', price: '$0.58',   chg: '-0.5%', up: false },
+    { sym: 'DOT', price: '$8.34',   chg: '+1.9%', up: true },
+    { sym: 'MATIC', price: '$0.94', chg: '+3.4%', up: true },
+    { sym: 'LINK', price: '$14.20', chg: '+5.2%', up: true },
+    { sym: 'AVAX', price: '$38.70', chg: '-2.1%', up: false },
+    { sym: 'XRP', price: '$0.72',   chg: '+0.8%', up: true },
+  ];
+
+  const ticker = document.getElementById('ticker');
+  // Duplicate for seamless loop
+  const items = [...data, ...data];
+  ticker.innerHTML = items.map(d =>
+    `<span class="ticker-item">
+      <span>${d.sym}</span>
+      <span class="price">${d.price}</span>
+      <span class="${d.up ? 'up' : 'dn'}">${d.chg}</span>
+    </span>`
+  ).join('');
+}());
+
+/* ═══════════════════════════════════════
+   CHART.JS CHARTS
+═══════════════════════════════════════ */
+const CHART_DEFAULTS = {
+  plugins: { legend: { display: false }, tooltip: {
+    backgroundColor: 'rgba(13,22,38,.95)',
+    borderColor: 'rgba(0,212,255,.3)',
+    borderWidth: 1,
+    titleColor: '#e8f0fe',
+    bodyColor: '#8899b4',
+    padding: 12,
+    cornerRadius: 10,
+  }},
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#8899b4', font: { size: 11 } } },
+    y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#8899b4', font: { size: 11 } } },
+  },
+  interaction: { intersect: false, mode: 'index' },
+  animation: { duration: 1200, easing: 'easeInOutQuart' },
+};
+
+function makeGradient(ctx, color1, color2) {
+  const g = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+  g.addColorStop(0, color1);
+  g.addColorStop(1, color2);
+  return g;
+}
+
+function generatePriceData(base, points, volatility) {
+  const data = [base];
+  for (let i = 1; i < points; i++) {
+    const change = (Math.random() - 0.45) * volatility;
+    data.push(+(data[i - 1] + change).toFixed(2));
+  }
+  return data;
+}
+
+const days30 = Array.from({ length: 30 }, (_, i) => {
+  const d = new Date(); d.setDate(d.getDate() - (29 - i));
+  return d.toLocaleDateString('ru-RU', { month: 'short', day: 'numeric' });
+});
+
+const days14 = Array.from({ length: 14 }, (_, i) => {
+  const d = new Date(); d.setDate(d.getDate() - (13 - i));
+  return d.toLocaleDateString('ru-RU', { month: 'short', day: 'numeric' });
+});
+
+/* BTC Chart */
+(function() {
+  const ctx = document.getElementById('btcChart').getContext('2d');
+  const data = generatePriceData(62000, 30, 1200);
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: days30,
+      datasets: [{
+        data,
+        borderColor: '#00d4ff',
+        borderWidth: 2.5,
+        fill: true,
+        backgroundColor: makeGradient(ctx, 'rgba(0,212,255,.18)', 'rgba(0,212,255,.01)'),
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#00d4ff',
+        tension: .4,
+      }],
+    },
+    options: { ...CHART_DEFAULTS, responsive: true, maintainAspectRatio: false },
+  });
+}());
+
+/* Portfolio Donut */
+(function() {
+  const ctx = document.getElementById('portfolioChart').getContext('2d');
+  const labels = ['Bitcoin', 'Ethereum', 'Solana', 'BNB', 'Altcoins', 'Stables'];
+  const values = [42, 25, 12, 8, 8, 5];
+  const colors = ['#00d4ff', '#7b5cf6', '#00ff9d', '#f0b429', '#ff6b6b', '#8899b4'];
+
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: colors, borderColor: '#060b14', borderWidth: 3, hoverOffset: 12 }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false },
+        tooltip: CHART_DEFAULTS.plugins.tooltip,
+      },
+      animation: { duration: 1200, easing: 'easeInOutQuart' },
+    },
+  });
+
+  // Custom legend
+  const legend = document.getElementById('portfolioLegend');
+  labels.forEach((l, i) => {
+    legend.innerHTML += `<span style="display:flex;align-items:center;gap:6px;font-size:.75rem;color:#8899b4;">
+      <span style="width:10px;height:10px;border-radius:50%;background:${colors[i]};flex-shrink:0;"></span>
+      ${l} <strong style="color:#e8f0fe">${values[i]}%</strong>
+    </span>`;
+  });
+}());
+
+/* ETH Chart */
+(function() {
+  const ctx = document.getElementById('ethChart').getContext('2d');
+  const data = generatePriceData(3100, 14, 120);
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: days14,
+      datasets: [{
+        data,
+        borderColor: '#7b5cf6',
+        borderWidth: 2.5,
+        fill: true,
+        backgroundColor: makeGradient(ctx, 'rgba(123,92,246,.18)', 'rgba(123,92,246,.01)'),
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#7b5cf6',
+        tension: .4,
+      }],
+    },
+    options: { ...CHART_DEFAULTS, responsive: true, maintainAspectRatio: false },
+  });
+}());
+
+/* Profit Bar */
+(function() {
+  const ctx = document.getElementById('profitChart').getContext('2d');
+  const months = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+  const profits = [3.2, 5.1, -1.4, 8.7, 12.3, 6.8, 9.1, 4.5, 11.2, 7.6, -2.1, 14.8];
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        data: profits,
+        backgroundColor: profits.map(v => v >= 0 ? 'rgba(0,255,157,.65)' : 'rgba(255,77,109,.65)'),
+        borderColor:      profits.map(v => v >= 0 ? '#00ff9d' : '#ff4d6d'),
+        borderWidth: 1.5,
+        borderRadius: 6,
+        borderSkipped: false,
+      }],
+    },
+    options: {
+      ...CHART_DEFAULTS,
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        ...CHART_DEFAULTS.scales,
+        y: { ...CHART_DEFAULTS.scales.y, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: v => v + '%' } },
+      },
+    },
+  });
+}());
+
+/* Alt Line (BNB vs SOL) */
+(function() {
+  const ctx = document.getElementById('altChart').getContext('2d');
+  const bnbData = generatePriceData(430, 30, 18);
+  const solData = generatePriceData(170, 30, 10);
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: days30,
+      datasets: [
+        {
+          label: 'BNB',
+          data: bnbData,
+          borderColor: '#f0b429',
+          borderWidth: 2,
+          fill: false,
+          pointRadius: 0,
+          tension: .4,
+        },
+        {
+          label: 'SOL',
+          data: solData,
+          borderColor: '#00ff9d',
+          borderWidth: 2,
+          fill: false,
+          pointRadius: 0,
+          tension: .4,
+        },
+      ],
+    },
+    options: {
+      ...CHART_DEFAULTS,
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        ...CHART_DEFAULTS.plugins,
+        legend: {
+          display: true,
+          labels: { color: '#8899b4', boxWidth: 12, font: { size: 11 } },
+        },
+      },
+    },
+  });
+}());
+
+/* ═══════════════════════════════════════
+   COUNTER ANIMATION
+═══════════════════════════════════════ */
+function animateCounter(el) {
+  const target = +el.dataset.target;
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const duration = 2000;
+  const startTime = performance.now();
+
+  function step(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const value = Math.round(ease * target);
+    el.textContent = prefix + value + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Counter
+      const counter = entry.target.querySelector('[data-target]');
+      if (counter && !counter.dataset.animated) {
+        counter.dataset.animated = '1';
+        animateCounter(counter);
+      }
+      // Direct counter (stat-num is direct child)
+      if (entry.target.dataset.target) {
+        if (!entry.target.dataset.animated) {
+          entry.target.dataset.animated = '1';
+          animateCounter(entry.target);
+        }
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, [data-target]').forEach(el => {
+  revealObserver.observe(el);
+});
+
+/* ═══════════════════════════════════════
+   TESTIMONIALS SLIDER
+═══════════════════════════════════════ */
+(function() {
+  const track  = document.getElementById('testimonialsTrack');
+  const dots   = document.getElementById('sliderDots');
+  const btnP   = document.getElementById('sliderPrev');
+  const btnN   = document.getElementById('sliderNext');
+  const cards  = track.querySelectorAll('.testimonial-card');
+
+  let perView = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+  let current = 0;
+  const total = Math.ceil(cards.length / perView);
+
+  // Build dots
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goTo(i));
+    dots.appendChild(dot);
+  }
+
+  function goTo(idx) {
+    current = (idx + total) % total;
+    const offset = current * (100 / perView) * perView;
+    track.style.transform = `translateX(-${offset}%)`;
+    dots.querySelectorAll('.slider-dot').forEach((d, i) =>
+      d.classList.toggle('active', i === current));
+  }
+
+  btnN.addEventListener('click', () => goTo(current + 1));
+  btnP.addEventListener('click', () => goTo(current - 1));
+
+  // Auto-play
+  setInterval(() => goTo(current + 1), 5000);
+
+  window.addEventListener('resize', () => {
+    perView = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+    goTo(0);
+  });
+}());
+
+/* ═══════════════════════════════════════
+   CONTACT FORM
+═══════════════════════════════════════ */
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  this.style.display = 'none';
+  document.getElementById('formSuccess').style.display = 'block';
+});
+
+/* ═══════════════════════════════════════
+   NAV ACTIVE STATE
+═══════════════════════════════════════ */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + entry.target.id
+          ? 'var(--accent)'
+          : '';
+      });
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
+
+sections.forEach(s => navObserver.observe(s));
+</script>
+</body>
+</html>
