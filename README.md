@@ -15,7 +15,6 @@ EventList позволяет создавать мероприятия, разм
 | Сервис               | Порт  | Ответственность                                                       |
 | -------------------- | ----- | --------------------------------------------------------------------- |
 | auth-service         | :8001 | JWT access/refresh, OAuth2, регистрация/вход, API Key генерация       |
-| tenant-service       | :8002 | CRUD организаций, поддомены, тарифы, allowed domains                  |
 | event-service        | :8003 | CRUD мероприятий, PostGIS геозапросы, кластеризация, фильтрация       |
 | page-service         | :8004 | Конфиг визитки, секции (hero/about/events/contacts), SEO, темы        |
 | widget-service       | :8005 | Генерация widget.js, API Key валидация, Origin проверка, Shadow DOM   |
@@ -77,7 +76,6 @@ make logs
 - **Traefik Dashboard:** http://localhost:8080
 - **RabbitMQ Management:** http://localhost:15672 (guest/guest)
 - **Auth Service Docs:** http://localhost:8001/docs
-- **Tenant Service Docs:** http://localhost:8002/docs
 - **Event Service Docs:** http://localhost:8003/docs
 
 ---

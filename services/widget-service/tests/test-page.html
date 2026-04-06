@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventList Widget — Test Page</title>
+  <style>
+    /* Стили хост-сайта — не должны влиять на виджет (Shadow DOM) */
+    body {
+      font-family: Georgia, serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      background: #f0f0f0;
+      color: #333;
+    }
+    h1 { color: #8b0000; font-size: 28px; }
+    p { line-height: 1.8; color: #555; }
+    .host-button {
+      background: #8b0000;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    /* Попытка сломать виджет через глобальные стили */
+    div { font-size: 18px; }
+    input { border: 3px solid red !important; }
+    button { background: orange !important; color: black !important; }
+  </style>
+</head>
+<body>
+  <h1>Тестовая страница стороннего сайта</h1>
+  <p>
+    Эта страница имитирует сторонний сайт, на котором встроен виджет EventList.
+    Глобальные стили страницы (<code>div</code>, <code>input</code>, <code>button</code>)
+    намеренно агрессивные — виджет внутри Shadow DOM не должен быть затронут.
+  </p>
+
+  <h2>Проверки:</h2>
+  <ul>
+    <li>Shadow DOM изолирует стили виджета от стилей хост-сайта</li>
+    <li>Карта загружается корректно (Яндекс Карты)</li>
+    <li>События отображаются на карте и в списке</li>
+    <li>Фильтры и поиск работают</li>
+    <li>Responsive — уменьшите окно до мобильной ширины</li>
+    <li>Невалидный Origin — откройте через другой домен и убедитесь, что виджет не загружается</li>
+  </ul>
+
+  <button class="host-button" onclick="alert('Это кнопка хост-сайта')">
+    Кнопка хост-сайта (оранжевая из-за глобальных стилей)
+  </button>
+
+  <hr style="margin: 30px 0;">
+
+  <h2>Виджет EventList</h2>
+  <p>Замените <code>YOUR_API_KEY</code> на настоящий ключ:</p>
+
+  <!-- ==================== -->
+  <!-- Виджет EventList      -->
+  <!-- ==================== -->
+<div id="eventlist-widget"></div>
+<script src="http://localhost:3000/api/widgets/widget.js?key=evnt_zmMBLFU61Aivi33PmMTKvqCrnWHnAnykf4i55LwQvXs"></script>
+  <hr style="margin: 30px 0;">
+
+  <h2>Тест невалидного ключа</h2>
+  <p>Раскомментируйте блок ниже, чтобы проверить загрузку с невалидным ключом (должна появиться ошибка):</p>
+
+
+  <script>
+    // Проверка: Shadow DOM должен быть создан
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var container = document.getElementById('eventlist-widget');
+        if (container && container.shadowRoot) {
+          console.log('[Test] ✅ Shadow DOM создан');
+          var widgetDiv = container.shadowRoot.querySelector('.evnty-widget');
+          if (widgetDiv) {
+            console.log('[Test] ✅ Виджет отрендерен');
+          } else {
+            console.log('[Test] ⚠️ Виджет не найден в Shadow DOM');
+          }
+        } else {
+          console.log('[Test] ❌ Shadow DOM не создан — виджет не загрузился');
+        }
+      }, 3000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ваш заказ оплачен!</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:32px 0;">
+    <tr>
+      <td align="center">
+
+        <!-- Заголовок письма -->
+        <table width="520" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+          <tr>
+            <td align="center">
+              <p style="color:#3f3f46;font-size:15px;margin:0;">Заказ #{{ order_id }} успешно оплачен</p>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Карточка для каждого билета -->
+        {% for ticket in tickets %}
+        <!-- Внешняя рамка (декоративная) -->
+        <table width="400" cellpadding="0" cellspacing="0" style="background:#1a1a2e;border-radius:4px;margin:0 auto 28px;padding:5px;">
+          <tr>
+            <td>
+              <!-- Внутренняя рамка -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:2px solid #1a1a2e;border-radius:2px;">
+                <tr>
+                  <td align="center" style="padding:28px 32px 24px;">
+
+                    <!-- Логотип / бренд -->
+                    <p style="color:#8b5cf6;font-size:20px;font-weight:bold;margin:0 0 2px;letter-spacing:2px;text-transform:uppercase;">EventList</p>
+                    <table width="80" cellpadding="0" cellspacing="0" style="margin:6px auto 20px;">
+                      <tr>
+                        <td style="border-top:1px solid #8b5cf6;font-size:0;line-height:0;">&nbsp;</td>
+                      </tr>
+                    </table>
+
+                    <!-- Название мероприятия -->
+                    <p style="color:#18181b;font-size:18px;font-weight:bold;margin:0 0 6px;line-height:1.3;">{{ event_title }}</p>
+                    <p style="color:#3f3f46;font-size:13px;margin:0 0 4px;">{{ event_date }}</p>
+                    <p style="color:#71717a;font-size:12px;margin:0 0 20px;">{{ event_address }}</p>
+
+                    <!-- Разделитель -->
+                    <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
+                      <tr>
+                        <td style="border-top:1px dashed #d4d4d8;font-size:0;line-height:0;">&nbsp;</td>
+                      </tr>
+                    </table>
+
+                    <!-- Тип билета -->
+                    <p style="color:#3f3f46;font-size:13px;font-weight:bold;margin:0 0 16px;text-transform:uppercase;letter-spacing:1px;">{{ ticket.ticket_type }}</p>
+
+                    <!-- QR-код -->
+                    <img src="{{ ticket.qr_url }}" alt="QR" width="180" height="180" style="display:block;margin:0 auto 16px;">
+
+                    <!-- Код билета -->
+                    <p style="color:#18181b;font-size:16px;font-weight:bold;letter-spacing:3px;margin:0 0 6px;font-family:monospace;">{{ ticket.code }}</p>
+                    <p style="color:#71717a;font-size:11px;margin:0;letter-spacing:1px;">[ QR code ticket ]</p>
+
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        {% endfor %}
+
+        <!-- Подсказка -->
+
+        <!-- Футер -->
+        <table width="400" cellpadding="0" cellspacing="0" style="margin:0 auto;">
+          <tr>
+            <td align="center">
+              <p style="color:#a1a1aa;font-size:11px;margin:0;">© EventList. Спасибо за покупку!</p>
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

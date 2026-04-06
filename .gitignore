@@ -91,3 +91,17 @@ logs/
 *.bak
 *.tmp
 *.temp
+.github/
+todo.md
+.vscode/
+CLAUDE.md
+.kombai/
+
+# =========================
+# Generated / Local artifacts
+# =========================
+docs/
+events.csv
+*.csv
+index.html
+main.txt

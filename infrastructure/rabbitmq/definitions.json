@@ -1,8 +1,25 @@
 {
   "rabbit_version": "3.13",
+  "users": [
+    {
+      "name": "eventlist",
+      "password_hash": "182GzwzbDN+4yt40+xd2dYf+mFH4BOA5vK+DsLdAPFzPqixr",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    }
+  ],
   "vhosts": [
     {
       "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "eventlist",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
     }
   ],
   "queues": [
@@ -11,17 +28,33 @@
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
-      "arguments": {}
+      "arguments": {
+        "x-dead-letter-exchange": "eventlist.dlx",
+        "x-dead-letter-routing-key": "ticket.purchased"
+      }
     },
     {
       "name": "csv.imported",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
-      "arguments": {}
+      "arguments": {
+        "x-dead-letter-exchange": "eventlist.dlx",
+        "x-dead-letter-routing-key": "csv.imported"
+      }
     },
     {
       "name": "user.registered",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "eventlist.dlx",
+        "x-dead-letter-routing-key": "user.registered"
+      }
+    },
+    {
+      "name": "dead_letter",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -31,6 +64,15 @@
   "exchanges": [
     {
       "name": "eventlist",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "eventlist.dlx",
       "vhost": "/",
       "type": "topic",
       "durable": true,
@@ -62,6 +104,14 @@
       "destination": "user.registered",
       "destination_type": "queue",
       "routing_key": "user.registered",
+      "arguments": {}
+    },
+    {
+      "source": "eventlist.dlx",
+      "vhost": "/",
+      "destination": "dead_letter",
+      "destination_type": "queue",
+      "routing_key": "#",
       "arguments": {}
     }
   ]
